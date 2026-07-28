@@ -1,0 +1,9 @@
+{
+  "name": "ConsorPay Simulação",
+  "short_name": "ConsorPay",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0d10",
+  "theme_color": "#0d0f12",
+  "description": "Protótipo visual de aplicativo financeiro para demonstração."
+}

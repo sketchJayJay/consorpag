@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0f12" />
+  <title>ConsorPay | Simulação</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="simulation-badge">AMBIENTE DE SIMULAÇÃO</div>
+
+  <main class="app-shell">
+    <header class="topbar">
+      <button class="icon-button" aria-label="Voltar">‹</button>
+      <button class="currency-pill">
+        <span class="flag">🇧🇷</span>
+        <span>Real</span>
+        <span class="separator"></span>
+        <span class="accent">Conta principal</span>
+        <span>⌄</span>
+      </button>
+      <button class="icon-button" id="toggleBalance" aria-label="Ocultar saldo">◉</button>
+    </header>
+
+    <section class="balance-section">
+      <p class="eyebrow">Saldo disponível</p>
+      <h1 id="balanceValue">R$ 26.000,00</h1>
+      <p class="account-info">Conta ConsorPay • 0001 • 845921-3</p>
+    </section>
+
+    <section class="quick-actions">
+      <button class="quick-action" data-action="pix">
+        <span class="quick-icon">◇</span>
+        <span>Área Pix</span>
+      </button>
+      <button class="quick-action" data-action="boleto">
+        <span class="quick-icon">▤</span>
+        <span>Boletos</span>
+      </button>
+      <button class="quick-action" data-action="extrato">
+        <span class="quick-icon">↗</span>
+        <span>Extrato</span>
+      </button>
+    </section>
+
+    <section class="info-card">
+      <div class="info-icon">◫</div>
+      <div>
+        <strong>Organize suas parcelas</strong>
+        <p>Acompanhe vencimentos e pagamentos em um só lugar.</p>
+      </div>
+      <span class="chevron">›</span>
+    </section>
+
+    <section class="filters">
+      <button class="filter-chip">▽ Filtros</button>
+      <button class="filter-chip">▣ Últimos 30 dias</button>
+      <button class="filter-chip">⌕ Comprovantes</button>
+    </section>
+
+    <section class="search-box">
+      <span>⌕</span>
+      <input id="transactionSearch" type="search" placeholder="Busque por nome ou tipo" />
+    </section>
+
+    <section class="transactions">
+      <div class="section-title">
+        <span class="dot"></span>
+        <h2>Hoje</h2>
+      </div>
+      <div id="transactionList"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active"><span>⌂</span><small>Início</small></button>
+    <button class="nav-item" data-action="pix"><span>◇</span><small>Pix</small></button>
+    <button class="nav-item"><span>▣</span><small>Cartões</small></button>
+    <button class="nav-item"><span>↗</span><small>Consórcio</small></button>
+    <button class="nav-item"><span>•••</span><small>Menu</small></button>
+  </nav>
+
+  <div class="modal-backdrop" id="pixModal" aria-hidden="true">
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pixTitle">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">ConsorPay</p>
+          <h2 id="pixTitle">Área Pix</h2>
+        </div>
+        <button class="close-button" id="closePix">×</button>
+      </div>
+
+      <div class="pix-grid">
+        <button class="pix-option" data-pix="transferir"><span>↗</span><strong>Transferir</strong><small>Enviar um Pix</small></button>
+        <button class="pix-option" data-pix="receber"><span>↙</span><strong>Receber</strong><small>Gerar QR Code</small></button>
+        <button class="pix-option" data-pix="copia"><span>▣</span><strong>Pix copia e cola</strong><small>Colar código</small></button>
+        <button class="pix-option" data-pix="chaves"><span>⌘</span><strong>Minhas chaves</strong><small>Gerenciar chaves</small></button>
+      </div>
+
+      <div class="demo-panel" id="pixDemoPanel">
+        <p>Escolha uma opção acima para testar a navegação.</p>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
