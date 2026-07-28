@@ -9,6 +9,50 @@
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
+  <section class="auth-screen" id="authScreen">
+    <div class="auth-brand">
+      <div class="auth-logo">C</div>
+      <div><strong>ConsorPay</strong><small>Seu consórcio na palma da mão</small></div>
+    </div>
+
+    <div class="auth-card" id="loginCard">
+      <p class="eyebrow">Bem-vindo</p>
+      <h1>Acesse sua conta</h1>
+      <form id="loginForm" class="auth-form">
+        <label>CPF ou e-mail</label>
+        <input name="identifier" required placeholder="Digite seu CPF ou e-mail" autocomplete="username">
+        <label>Senha</label>
+        <input name="password" required type="password" minlength="6" placeholder="Digite sua senha" autocomplete="current-password">
+        <button class="primary-btn" type="submit">Entrar</button>
+      </form>
+      <button class="auth-link" id="openRegister" type="button">Ainda não tenho conta</button>
+      <p class="auth-message" id="loginMessage"></p>
+    </div>
+
+    <div class="auth-card hidden" id="registerCard">
+      <p class="eyebrow">Nova conta</p>
+      <h1>Faça seu cadastro</h1>
+      <form id="registerForm" class="auth-form">
+        <label>Nome completo</label>
+        <input name="name" required minlength="3" placeholder="Seu nome completo" autocomplete="name">
+        <label>CPF</label>
+        <input name="cpf" required inputmode="numeric" maxlength="14" placeholder="000.000.000-00">
+        <label>E-mail</label>
+        <input name="email" required type="email" placeholder="voce@email.com" autocomplete="email">
+        <label>Celular</label>
+        <input name="phone" required inputmode="tel" placeholder="(00) 00000-0000" autocomplete="tel">
+        <label>Crie uma senha</label>
+        <input name="password" required type="password" minlength="6" placeholder="Mínimo de 6 caracteres" autocomplete="new-password">
+        <label>Confirme a senha</label>
+        <input name="confirmPassword" required type="password" minlength="6" placeholder="Repita sua senha" autocomplete="new-password">
+        <label class="check-row"><input name="terms" required type="checkbox"> <span>Li e aceito os termos de uso da simulação.</span></label>
+        <button class="primary-btn" type="submit">Criar conta</button>
+      </form>
+      <button class="auth-link" id="backLogin" type="button">Já tenho uma conta</button>
+      <p class="auth-message" id="registerMessage"></p>
+    </div>
+  </section>
+
   <div class="simulation-badge">AMBIENTE DE SIMULAÇÃO</div>
 
   <main class="app-shell">
@@ -27,7 +71,7 @@
     <section class="balance-section">
       <p class="eyebrow">Saldo disponível</p>
       <h1 id="balanceValue">R$ 26.000,00</h1>
-      <p class="account-info">Conta ConsorPay • 0001 • 845921-3</p>
+      <p class="account-info" id="accountInfo">Conta ConsorPay • 0001 • 845921-3</p><p class="welcome-name" id="welcomeName"></p>
     </section>
 
     <section class="quick-actions">
@@ -79,7 +123,7 @@
     <button class="nav-item" data-action="pix"><span>◇</span><small>Pix</small></button>
     <button class="nav-item"><span>▣</span><small>Cartões</small></button>
     <button class="nav-item"><span>↗</span><small>Consórcio</small></button>
-    <button class="nav-item"><span>•••</span><small>Menu</small></button>
+    <button class="nav-item" id="profileButton"><span>•••</span><small>Perfil</small></button>
   </nav>
 
   <div class="modal-backdrop" id="pixModal" aria-hidden="true">
@@ -118,6 +162,20 @@
         <button class="secondary-btn" id="saveReceipt">Salvar PDF</button>
         <button class="primary-btn" id="receiptHome">Voltar ao início</button>
       </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="profileModal" aria-hidden="true">
+    <section class="modal-card profile-card">
+      <div class="modal-header">
+        <div><p class="eyebrow">Minha conta</p><h2>Perfil</h2></div>
+        <button class="close-button" id="closeProfile">×</button>
+      </div>
+      <div class="profile-avatar" id="profileAvatar">C</div>
+      <h3 id="profileName">Cliente ConsorPay</h3>
+      <p id="profileEmail" class="profile-muted"></p>
+      <div class="profile-data" id="profileData"></div>
+      <button class="secondary-btn full-btn" id="logoutButton">Sair da conta</button>
     </section>
   </div>
 

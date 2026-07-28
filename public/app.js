@@ -1,4 +1,68 @@
 
+const AUTH_USERS_KEY = "consorpay_users";
+const AUTH_SESSION_KEY = "consorpay_session";
+const authScreen = document.getElementById("authScreen");
+const loginCard = document.getElementById("loginCard");
+const registerCard = document.getElementById("registerCard");
+const loginForm = document.getElementById("loginForm");
+const registerForm = document.getElementById("registerForm");
+const loginMessage = document.getElementById("loginMessage");
+const registerMessage = document.getElementById("registerMessage");
+const profileModal = document.getElementById("profileModal");
+const profileButton = document.getElementById("profileButton");
+const closeProfile = document.getElementById("closeProfile");
+const logoutButton = document.getElementById("logoutButton");
+
+function getUsers(){ try{return JSON.parse(localStorage.getItem(AUTH_USERS_KEY)||"[]")}catch{return []} }
+function saveUsers(users){ localStorage.setItem(AUTH_USERS_KEY,JSON.stringify(users)); }
+function getSession(){ try{return JSON.parse(localStorage.getItem(AUTH_SESSION_KEY)||"null")}catch{return null} }
+function cleanDigits(v){ return String(v||"").replace(/\D/g,""); }
+function accountFromCpf(cpf){ const d=cleanDigits(cpf).padEnd(6,"0"); return `${d.slice(-6,-1)}-${d.slice(-1)}`; }
+function currentUser(){ const session=getSession(); return session ? getUsers().find(u=>u.id===session.userId) : null; }
+function applyUser(user){
+  if(!user){ authScreen.classList.remove("hidden"); return; }
+  authScreen.classList.add("hidden");
+  document.getElementById("welcomeName").textContent=`Olá, ${user.name.split(" ")[0]}`;
+  document.getElementById("accountInfo").textContent=`Conta ConsorPay • 0001 • ${user.account}`;
+  document.getElementById("profileName").textContent=user.name;
+  document.getElementById("profileEmail").textContent=user.email;
+  document.getElementById("profileAvatar").textContent=user.name.trim().charAt(0).toUpperCase();
+  document.getElementById("profileData").innerHTML=`
+    <div class="receipt-row"><span>CPF</span><strong>${user.cpf}</strong></div>
+    <div class="receipt-row"><span>Celular</span><strong>${user.phone}</strong></div>
+    <div class="receipt-row"><span>Agência</span><strong>0001</strong></div>
+    <div class="receipt-row"><span>Conta</span><strong>${user.account}</strong></div>`;
+}
+
+document.getElementById("openRegister").addEventListener("click",()=>{loginCard.classList.add("hidden");registerCard.classList.remove("hidden");loginMessage.textContent=""});
+document.getElementById("backLogin").addEventListener("click",()=>{registerCard.classList.add("hidden");loginCard.classList.remove("hidden");registerMessage.textContent=""});
+
+registerForm.addEventListener("submit",e=>{
+  e.preventDefault(); const data=new FormData(e.target); const users=getUsers();
+  const name=String(data.get("name")||"").trim(), cpf=cleanDigits(data.get("cpf")), email=String(data.get("email")||"").trim().toLowerCase(), phone=String(data.get("phone")||"").trim();
+  const password=String(data.get("password")||""), confirm=String(data.get("confirmPassword")||"");
+  if(cpf.length!==11){registerMessage.textContent="Digite um CPF com 11 números.";return}
+  if(password!==confirm){registerMessage.textContent="As senhas não coincidem.";return}
+  if(users.some(u=>u.cpfDigits===cpf||u.email===email)){registerMessage.textContent="Já existe uma conta com este CPF ou e-mail.";return}
+  const user={id:`USR-${Date.now()}`,name,cpf:String(data.get("cpf")),cpfDigits:cpf,email,phone,password,account:accountFromCpf(cpf),createdAt:new Date().toISOString()};
+  users.push(user);saveUsers(users);localStorage.setItem(AUTH_SESSION_KEY,JSON.stringify({userId:user.id}));applyUser(user);e.target.reset();
+});
+
+loginForm.addEventListener("submit",e=>{
+  e.preventDefault(); const data=new FormData(e.target); const identifier=String(data.get("identifier")||"").trim().toLowerCase(); const digits=cleanDigits(identifier); const password=String(data.get("password")||"");
+  const user=getUsers().find(u=>(u.email===identifier||u.cpfDigits===digits)&&u.password===password);
+  if(!user){loginMessage.textContent="CPF/e-mail ou senha incorretos.";return}
+  localStorage.setItem(AUTH_SESSION_KEY,JSON.stringify({userId:user.id})); loginMessage.textContent=""; applyUser(user);
+});
+
+profileButton.addEventListener("click",()=>{profileModal.classList.add("open");profileModal.setAttribute("aria-hidden","false")});
+closeProfile.addEventListener("click",()=>{profileModal.classList.remove("open");profileModal.setAttribute("aria-hidden","true")});
+profileModal.addEventListener("click",e=>{if(e.target===profileModal)closeProfile.click()});
+logoutButton.addEventListener("click",()=>{localStorage.removeItem(AUTH_SESSION_KEY);profileModal.classList.remove("open");loginCard.classList.remove("hidden");registerCard.classList.add("hidden");loginForm.reset();applyUser(null)});
+
+applyUser(currentUser());
+
+
 const transactionList = document.getElementById("transactionList");
 const searchInput = document.getElementById("transactionSearch");
 const balanceValue = document.getElementById("balanceValue");
