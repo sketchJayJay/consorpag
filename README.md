@@ -6,6 +6,9 @@ Projeto de demonstração com:
 - saldo e extrato;
 - busca de transações;
 - área Pix simulada;
+- comprovante integrado após cada envio;
+- histórico local de comprovantes clicáveis;
+- compartilhar comprovante e salvar em PDF pelo navegador;
 - API Express;
 - endpoint de webhook do Asaas;
 - Dockerfile e docker-compose;

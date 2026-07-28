@@ -6,18 +6,104 @@ const toggleBalance = document.getElementById("toggleBalance");
 const pixModal = document.getElementById("pixModal");
 const closePix = document.getElementById("closePix");
 const demoPanel = document.getElementById("pixDemoPanel");
+const receiptModal = document.getElementById("receiptModal");
+const receiptContent = document.getElementById("receiptContent");
+const closeReceipt = document.getElementById("closeReceipt");
+const shareReceipt = document.getElementById("shareReceipt");
+const saveReceipt = document.getElementById("saveReceipt");
+const receiptHome = document.getElementById("receiptHome");
+const RECEIPTS_KEY = "consorpay_receipts";
+let activeReceipt = null;
 
 const money = value => new Intl.NumberFormat("pt-BR", {
   style: "currency",
   currency: "BRL"
 }).format(value);
 
+const LIMIT_KEY = "consorpay_pix_daily_limit";
+const USED_KEY = `consorpay_pix_used_${new Date().toISOString().slice(0, 10)}`;
+
+function getDailyLimit() {
+  return Number(localStorage.getItem(LIMIT_KEY) || 5000);
+}
+
+function getUsedToday() {
+  return Number(localStorage.getItem(USED_KEY) || 0);
+}
+
+function getDailyAvailable() {
+  return Math.max(0, getDailyLimit() - getUsedToday());
+}
+
+
+function getReceipts() {
+  try { return JSON.parse(localStorage.getItem(RECEIPTS_KEY) || "[]"); }
+  catch { return []; }
+}
+
+function saveStoredReceipt(receipt) {
+  const receipts = getReceipts();
+  receipts.unshift(receipt);
+  localStorage.setItem(RECEIPTS_KEY, JSON.stringify(receipts.slice(0, 50)));
+}
+
+function escapeHtml(value = "") {
+  return String(value).replace(/[&<>'"]/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[char]));
+}
+
+function maskPixKey(value = "") {
+  const text = String(value);
+  if (text.includes("@")) {
+    const [name, domain] = text.split("@");
+    return `${name.slice(0,2)}***@${domain}`;
+  }
+  if (text.length > 6) return `${text.slice(0,3)}***${text.slice(-3)}`;
+  return text;
+}
+
+function openReceipt(receipt) {
+  activeReceipt = receipt;
+  receiptContent.innerHTML = `
+    <div class="receipt-success">✓</div>
+    <h2 class="receipt-title" id="receiptTitle">Transferência realizada</h2>
+    <div class="receipt-amount">${money(receipt.amount)}</div>
+    <div class="receipt-divider"></div>
+    <div class="receipt-section-title">Dados da transferência</div>
+    <div class="receipt-row"><span>Destinatário</span><strong>${escapeHtml(receipt.recipient)}</strong></div>
+    <div class="receipt-row"><span>Instituição</span><strong>${escapeHtml(receipt.institution || "ConsorPay")}</strong></div>
+    <div class="receipt-row"><span>Chave Pix</span><strong>${escapeHtml(maskPixKey(receipt.pixKey || receipt.recipient))}</strong></div>
+    <div class="receipt-row"><span>Data e hora</span><strong>${escapeHtml(receipt.dateTime)}</strong></div>
+    <div class="receipt-row"><span>Status</span><strong style="color:#159957">Concluído</strong></div>
+    <div class="receipt-row"><span>Descrição</span><strong>${escapeHtml(receipt.description || "Transferência Pix")}</strong></div>
+    <div class="receipt-id"><span>ID da transação</span><code>${escapeHtml(receipt.id)}</code></div>
+    <p class="receipt-note">Comprovante emitido pelo ambiente de simulação ConsorPay. Nenhum valor real foi movimentado.</p>`;
+  receiptModal.classList.add("open");
+  receiptModal.setAttribute("aria-hidden", "false");
+}
+
+function closeReceiptModal() {
+  receiptModal.classList.remove("open");
+  receiptModal.setAttribute("aria-hidden", "true");
+}
+
 async function loadTransactions(query = "") {
   const response = await fetch(`/api/transactions?q=${encodeURIComponent(query)}`);
-  const transactions = await response.json();
+  const apiTransactions = await response.json();
+  const localTransactions = getReceipts().map(receipt => ({
+    id: receipt.id,
+    type: "out",
+    title: "Pix enviado",
+    description: `Para ${receipt.recipient}`,
+    value: receipt.amount,
+    receipt
+  }));
+  const normalized = query.trim().toLowerCase();
+  const transactions = [...localTransactions, ...apiTransactions].filter(item =>
+    !normalized || `${item.title} ${item.description}`.toLowerCase().includes(normalized)
+  );
 
   transactionList.innerHTML = transactions.map(item => `
-    <article class="transaction">
+    <article class="transaction ${item.receipt ? "clickable" : ""}" ${item.receipt ? `data-receipt-id="${item.id}"` : ""}>
       <div class="transaction-icon ${item.type === "in" ? "in" : ""}">
         ${item.type === "in" ? "↓" : "↗"}
       </div>
@@ -30,6 +116,13 @@ async function loadTransactions(query = "") {
       </div>
     </article>
   `).join("") || `<p style="color:#9da4ad;padding:24px 0">Nenhuma movimentação encontrada.</p>`;
+
+  document.querySelectorAll("[data-receipt-id]").forEach(row => {
+    row.addEventListener("click", () => {
+      const receipt = getReceipts().find(item => item.id === row.dataset.receiptId);
+      if (receipt) openReceipt(receipt);
+    });
+  });
 }
 
 loadTransactions();
@@ -64,11 +157,15 @@ document.querySelectorAll("[data-pix]").forEach(button => {
     if (type === "transferir") {
       demoPanel.innerHTML = `
         <form id="pixForm">
+          <div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:14px;padding:12px;border-radius:14px;background:#11161d">
+            <span style="color:#9da4ad">Limite diário disponível</span>
+            <strong id="availableLimit">${money(getDailyAvailable())}</strong>
+          </div>
           <label>Destinatário</label>
           <input name="recipient" required placeholder="Nome ou chave Pix" style="width:100%;margin:8px 0 12px;padding:12px;border-radius:12px;border:1px solid #2d3239;background:#0f1216;color:white">
           <label>Valor</label>
           <input name="amount" required type="number" min="0.01" step="0.01" placeholder="0,00" style="width:100%;margin:8px 0 12px;padding:12px;border-radius:12px;border:1px solid #2d3239;background:#0f1216;color:white">
-          <button style="width:100%;padding:14px;border:0;border-radius:14px;background:#5ba6ff;color:#06101a;font-weight:700">Simular Pix</button>
+          <button style="width:100%;padding:14px;border:0;border-radius:14px;background:#5ba6ff;color:#06101a;font-weight:700">Enviar</button>
         </form>
       `;
 
@@ -76,21 +173,77 @@ document.querySelectorAll("[data-pix]").forEach(button => {
         e.preventDefault();
         const data = new FormData(e.target);
 
+        const amount = Number(data.get("amount"));
+        const available = getDailyAvailable();
+
+        if (!Number.isFinite(amount) || amount <= 0) {
+          demoPanel.innerHTML = "<strong>Valor inválido</strong><br>Informe um valor maior que zero.";
+          return;
+        }
+
+        if (amount > available) {
+          demoPanel.innerHTML = `<strong>Limite diário excedido</strong><br>Você ainda pode enviar ${money(available)} hoje.`;
+          return;
+        }
+
         const response = await fetch("/api/pix/simulate", {
           method: "POST",
           headers: {"Content-Type": "application/json"},
           body: JSON.stringify({
             recipient: data.get("recipient"),
-            amount: data.get("amount")
+            amount
           })
         });
 
         const result = await response.json();
-        demoPanel.innerHTML = result.ok
-          ? `<strong>Pix simulado com sucesso</strong><br>${money(result.amount)} para ${result.recipient}<br><small>ID: ${result.id}</small>`
-          : `<strong>Não foi possível simular</strong><br>${result.message}`;
+        if (result.ok) {
+          localStorage.setItem(USED_KEY, String(getUsedToday() + result.amount));
+          const now = new Date();
+          const receipt = {
+            id: result.id,
+            recipient: result.recipient,
+            pixKey: result.recipient,
+            amount: result.amount,
+            institution: "ConsorPay",
+            description: "Transferência Pix",
+            dateTime: now.toLocaleString("pt-BR"),
+            createdAt: now.toISOString()
+          };
+          saveStoredReceipt(receipt);
+          demoPanel.innerHTML = `<strong>Envio realizado</strong><br>${money(result.amount)} para ${escapeHtml(result.recipient)}<br><br><button id="openLatestReceipt" style="width:100%;padding:14px;border:0;border-radius:14px;background:#5ba6ff;color:#06101a;font-weight:700">Ver comprovante</button>`;
+          document.getElementById("openLatestReceipt").addEventListener("click", () => openReceipt(receipt));
+          loadTransactions(searchInput.value);
+          setTimeout(() => openReceipt(receipt), 350);
+        } else {
+          demoPanel.innerHTML = `<strong>Não foi possível enviar</strong><br>${result.message}`;
+        }
       });
 
+      return;
+    }
+
+    if (type === "limite") {
+      demoPanel.innerHTML = `
+        <form id="limitForm">
+          <label>Limite diário do Pix</label>
+          <input name="limit" required type="number" min="0" step="0.01" value="${getDailyLimit()}" style="width:100%;margin:8px 0 12px;padding:12px;border-radius:12px;border:1px solid #2d3239;background:#0f1216;color:white">
+          <div style="display:flex;justify-content:space-between;margin-bottom:14px;color:#9da4ad">
+            <span>Usado hoje</span><strong>${money(getUsedToday())}</strong>
+          </div>
+          <button style="width:100%;padding:14px;border:0;border-radius:14px;background:#5ba6ff;color:#06101a;font-weight:700">Salvar limite</button>
+        </form>
+      `;
+
+      document.getElementById("limitForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const limit = Number(new FormData(e.target).get("limit"));
+        if (!Number.isFinite(limit) || limit < 0) {
+          demoPanel.innerHTML = "<strong>Limite inválido</strong><br>Informe um valor igual ou maior que zero.";
+          return;
+        }
+        localStorage.setItem(LIMIT_KEY, String(limit));
+        demoPanel.innerHTML = `<strong>Limite atualizado</strong><br>Seu limite diário do Pix agora é ${money(limit)}.<br><span style="color:#9da4ad">Disponível hoje: ${money(getDailyAvailable())}</span>`;
+      });
       return;
     }
 
@@ -102,4 +255,24 @@ document.querySelectorAll("[data-pix]").forEach(button => {
 
     demoPanel.innerHTML = messages[type];
   });
+});
+
+
+closeReceipt.addEventListener("click", closeReceiptModal);
+receiptModal.addEventListener("click", event => { if (event.target === receiptModal) closeReceiptModal(); });
+receiptHome.addEventListener("click", () => { closeReceiptModal(); closePixModal(); window.scrollTo({top:0, behavior:"smooth"}); });
+saveReceipt.addEventListener("click", () => window.print());
+shareReceipt.addEventListener("click", async () => {
+  if (!activeReceipt) return;
+  const text = `Comprovante Pix\nValor: ${money(activeReceipt.amount)}\nDestinatário: ${activeReceipt.recipient}\nData: ${activeReceipt.dateTime}\nID: ${activeReceipt.id}`;
+  try {
+    if (navigator.share) await navigator.share({ title: "Comprovante Pix", text });
+    else {
+      await navigator.clipboard.writeText(text);
+      shareReceipt.textContent = "Copiado!";
+      setTimeout(() => shareReceipt.textContent = "Compartilhar", 1600);
+    }
+  } catch (error) {
+    if (error.name !== "AbortError") alert("Não foi possível compartilhar o comprovante.");
+  }
 });

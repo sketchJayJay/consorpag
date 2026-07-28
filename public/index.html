@@ -93,14 +93,30 @@
       </div>
 
       <div class="pix-grid">
-        <button class="pix-option" data-pix="transferir"><span>↗</span><strong>Transferir</strong><small>Enviar um Pix</small></button>
+        <button class="pix-option" data-pix="transferir"><span>↗</span><strong>Transferir</strong><small>Enviar</small></button>
         <button class="pix-option" data-pix="receber"><span>↙</span><strong>Receber</strong><small>Gerar QR Code</small></button>
         <button class="pix-option" data-pix="copia"><span>▣</span><strong>Pix copia e cola</strong><small>Colar código</small></button>
         <button class="pix-option" data-pix="chaves"><span>⌘</span><strong>Minhas chaves</strong><small>Gerenciar chaves</small></button>
+        <button class="pix-option" data-pix="limite"><span>◴</span><strong>Limite Pix</strong><small>Definir limite diário</small></button>
       </div>
 
       <div class="demo-panel" id="pixDemoPanel">
         <p>Escolha uma opção acima para testar.</p>
+      </div>
+    </section>
+  </div>
+
+
+  <div class="receipt-backdrop" id="receiptModal" aria-hidden="true">
+    <section class="receipt-card" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+      <div class="receipt-actions-top">
+        <button class="receipt-icon-btn" id="closeReceipt" aria-label="Fechar">×</button>
+      </div>
+      <div id="receiptContent"></div>
+      <div class="receipt-buttons">
+        <button class="secondary-btn" id="shareReceipt">Compartilhar</button>
+        <button class="secondary-btn" id="saveReceipt">Salvar PDF</button>
+        <button class="primary-btn" id="receiptHome">Voltar ao início</button>
       </div>
     </section>
   </div>
