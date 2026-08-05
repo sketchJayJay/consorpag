@@ -245,10 +245,28 @@ document.querySelectorAll("[data-pix]").forEach(button => {
           return;
         }
 
-        if (amount > available) {
-          demoPanel.innerHTML = `<strong>Limite diário excedido</strong><br>Você ainda pode enviar ${money(available)} hoje.`;
-          return;
-        }
+        // Cenário demonstrativo solicitado: limite mensal do Pix já utilizado.
+        const monthlySpent = 20000;
+        demoPanel.innerHTML = `
+          <div class="pix-limit-error">
+            <div class="pix-limit-error-icon">!</div>
+            <h3>Limite mensal atingido</h3>
+            <p>Não foi possível realizar este Pix porque o limite mensal da conta já foi utilizado.</p>
+            <div class="pix-limit-summary">
+              <span>Valor utilizado no mês</span>
+              <strong>${money(monthlySpent)}</strong>
+            </div>
+            <div class="pix-limit-summary">
+              <span>Disponível para enviar</span>
+              <strong>${money(0)}</strong>
+            </div>
+            <small>O limite será renovado no próximo mês. Para mais informações, acesse a opção Limite Pix.</small>
+            <button id="backToPixForm" class="pix-limit-error-button">Entendi</button>
+          </div>`;
+        document.getElementById("backToPixForm").addEventListener("click", () => {
+          document.querySelector('[data-pix="transferir"]').click();
+        });
+        return;
 
         const response = await fetch("/api/pix/simulate", {
           method: "POST",
